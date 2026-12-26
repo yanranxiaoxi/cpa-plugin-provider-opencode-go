@@ -100,6 +100,7 @@ Go is meant for coding agents; other kinds of traffic may be treated as abuse.
 
 ## Security
 
+- Restart CPA after upgrading to reschedule existing device logins. Device credentials support automatic, individual and bulk refresh. API keys are not rotated; an individual refresh only checks usage.
 - Credential files grant access to your account. Restrict who can read them and the management panel, and never commit, share or log them.
 - Do not share sign-in links. Use HTTPS when CPA is reachable from a public network.
 - In device mode the file holds an access token and a refresh token, which rotates. Let CPA manage the file, and do not use copies of it elsewhere.

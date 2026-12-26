@@ -69,27 +69,35 @@ func (k credential) auth(raw []byte, name string) api.AuthData {
 		name = id + ".json"
 	}
 	meta := object{"note": k.Note, "auth_kind": "oauth", "oauth_provider": provider}
-	for key, v := range map[string]string{"email": k.Email, "access_token": k.Access, "refresh_token": k.Refresh, "expired": k.Expires} {
-		if v != "" {
-			meta[key] = v
-		}
+	if k.Email != "" {
+		meta["email"] = k.Email
 	}
-	return api.AuthData{
+	a := api.AuthData{
 		ID: id, FileName: name, Provider: provider, Label: cmp.Or(k.Email, display+" · "+id[len(id)-6:]),
 		Prefix: k.Prefix, ProxyURL: k.Proxy, Disabled: k.Disabled, StorageJSON: raw,
-		Metadata: meta, Attributes: map[string]string{"auth_provider": provider}, NextRefreshAfter: k.nextRefresh(),
+		Metadata: meta, Attributes: map[string]string{"auth_provider": provider},
 	}
+	if k.Key == "" {
+		meta["access_token"] = k.Access
+		if k.Expires != "" {
+			meta["expired"] = k.Expires
+		}
+		if !k.Disabled && printable(k.Refresh) {
+			meta["refresh_token"] = k.Refresh
+			expiry, _ := time.Parse(time.RFC3339, k.Expires)
+			scheduleRefresh(&a, time.Now(), expiry)
+		}
+	}
+	return a
 }
 
-func (k credential) nextRefresh() time.Time {
-	t, err := time.Parse(time.RFC3339, k.Expires)
-	if k.Refresh == "" || err != nil {
-		return time.Now().Add(24 * time.Hour)
-	}
-	if next := t.Add(-5 * time.Minute); next.After(time.Now()) {
-		return next
-	}
-	return time.Now().Add(30 * time.Second)
+// CPA clears NextRefreshAfter on success and then checks the earlier of
+// last+interval and expiry-interval. Half the TTL maximizes that window.
+func scheduleRefresh(a *api.AuthData, now, expiry time.Time) {
+	ttl := max(time.Duration(0), expiry.Sub(now))
+	interval := max(time.Second, ttl/2)
+	a.Attributes["refresh_interval"] = interval.String()
+	a.NextRefreshAfter = now.Add(max(interval, ttl-5*time.Minute))
 }
 
 type tokenReply struct {
@@ -121,7 +129,7 @@ func (c client) refresh(k credential, raw []byte) (api.AuthData, error) {
 	if k.Disabled {
 		return api.AuthData{}, errors.New("OpenCode Go 凭据已禁用")
 	}
-	if k.Refresh == "" {
+	if k.Key != "" || k.Refresh == "" {
 		if _, err := c.readUsage(k); err != nil {
 			return api.AuthData{}, err
 		}

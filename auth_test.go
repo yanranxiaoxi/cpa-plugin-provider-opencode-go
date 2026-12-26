@@ -62,6 +62,9 @@ func TestDeviceLogin(t *testing.T) {
 		}
 	}
 	k, err := parse(p.Auth.StorageJSON)
+	if p.Auth.Attributes["refresh_interval"] == "" {
+		t.Fatal("device login has no background refresh interval")
+	}
 	if err != nil || k.Org != "org-go" || k.OrgName != "Paid" || k.Email != "mock@example.org" || p.Auth.Metadata["refresh_token"] != "refresh-1" {
 		t.Fatalf("%v %+v", err, k)
 	}

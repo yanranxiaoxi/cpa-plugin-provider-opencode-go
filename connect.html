@@ -11,13 +11,23 @@ button{background:#494ac4;color:white;cursor:pointer}
 button:disabled{opacity:.55;cursor:wait}
 button.secondary{background:#eef0ff;color:#29308f}
 output{display:block;overflow-wrap:anywhere;color:#29308f}
+.key-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 12px}
+.key-row a{margin-left:auto;color:#494ac4;font-size:14px;white-space:nowrap;text-underline-offset:3px}
+.key-row a:hover{color:#29308f}
+.key-row a:focus-visible{outline:2px solid #494ac4;outline-offset:3px;border-radius:2px}
+#keyHint{display:block;margin:-10px 0 16px}
 </style>
 <main><small>CPA / 添加认证文件</small><h1>OpenCode Go</h1>
 <p>这是 CPA 插件页面，并非 OpenCode Go 官网。请只在你控制的 CPA 服务器上操作。管理密钥仅用于本次管理请求。API Key 将保存在 CPA 认证文件中。</p>
 <p class="notice">请使用已订阅 Go 的工作区中的个人或服务账号 API Key。若控制台开启了 Use balance，额度用完后会继续扣除余额。</p>
 <form id="form" autocomplete="off">
 <label>CPA 管理密钥<input type="password" id="admin" required autocomplete="off"></label>
-<label>OpenCode Go API Key<input type="password" id="key" required maxlength="4096" autocomplete="off"></label>
+<div class="key-row">
+<label for="key">OpenCode Go API Key</label>
+<a href="https://opencode.ai/console/workspace" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">管理 API Key <span aria-hidden="true">↗</span></a>
+</div>
+<input type="password" id="key" required maxlength="4096" autocomplete="off" aria-describedby="keyHint">
+<small id="keyHint">打开控制台后，选择已订阅 Go 的工作区，再进入 API → API Keys。</small>
 <button type="submit">验证并接入</button>
 </form>
 <output id="msg" aria-live="polite"></output>

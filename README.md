@@ -1,6 +1,8 @@
-[English](#) | [简体中文](./README.zh-Hans.md)
+[English](./README.md) | [简体中文](./README.zh-Hans.md)
 
 # OpenCode Go Provider
+
+[GitHub Releases](https://github.com/yanranxiaoxi/cpa-plugin-provider-opencode-go/releases) · [GitLab Releases](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-provider-opencode-go/-/releases)
 
 A native [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) (CPA) v8 plugin that connects
 [OpenCode Go](https://opencode.ai/docs/go/), Go Plus and Go Teams subscriptions by device authorisation or API key.
@@ -9,7 +11,7 @@ This is an unofficial plugin, not affiliated with OpenCode.
 
 ## Features
 
-| | |
+| Feature | Details |
 |---|---|
 | **Two ways to connect** | Device authorisation with automatic renewal by default, or an existing API key |
 | **Live model catalogue** | Read from OpenCode, including context, modalities and reasoning levels. No built-in list |
@@ -22,7 +24,7 @@ You need CPA v8 with plugin support and its management panel, CPAMC.
 
 ### 1. Install
 
-Add the plugin registry to your CPA config, then install and enable `provider-opencode-go` from the plugin store:
+Merge the following settings into your existing CPA configuration. The example uses GitLab Stable. For GitHub Releases or Nightly, replace the URL with the corresponding one below. Restart CPA, then install and enable `provider-opencode-go` in the CPAMC plugin store.
 
 ```yaml
 plugins:
@@ -34,8 +36,8 @@ plugins:
 <details>
 <summary>Install manually</summary>
 
-Download the package for your platform from [Releases](https://gitlab.soraharu.com/XiaoXi/cpa-plugin-provider-opencode-go/-/releases) and put the library in the
-matching plugin directory, for example `plugins/linux/amd64/provider-opencode-go.so` (`.dylib` on macOS,
+Use either release link above to download the ZIP for the **OS and architecture of the CPA process**. Verify its SHA-256 against `checksums.txt` (GitHub) or `SHA256SUMS` (GitLab) for the same release. Extract only the top-level library, keeping its filename. Example:
+`plugins/linux/amd64/provider-opencode-go.so` (`.dylib` on macOS,
 `.dll` on Windows). Merge this into your config and restart CPA:
 
 ```yaml
@@ -50,20 +52,17 @@ plugins:
 
 | Channel | Platforms | Registry |
 |---|---|---|
-| Stable | Linux, macOS 12+, Windows; amd64 and arm64 | `https://cpa.registry.soraharu.com/registry.json` |
+| GitLab Stable | Linux, macOS 12+, Windows; amd64 and arm64 | `https://cpa.registry.soraharu.com/registry.json` |
+| GitHub Releases | Linux, macOS 12+, Windows; amd64 and arm64 | `https://cpa.registry.soraharu.com/github/registry.json` |
 | Nightly | Linux amd64 | `https://cpa.registry.soraharu.com/nightly/registry.json` |
 
 Use one channel at a time. Linux builds need glibc 2.17 or later, so Alpine and other musl systems are not supported.
 
 ### 2. Connect an account
 
-In CPAMC open **OAuth Login → OpenCode Go**, check the code and approve the request on the official OpenCode page
-within 10 minutes. The workspace you approve must have a Go subscription. If the approval covers no single
-workspace, the plugin uses the first one that Go covers.
+**Device authorisation (default).** In CPAMC, choose **OAuth Login → OpenCode Go**. Check the code on the OpenCode page and approve the request before it expires. Choose a workspace with an active Go subscription. If authorisation is not scoped to one workspace, the plugin picks the first eligible workspace.
 
-To use a [personal or service account API key](https://opencode.ai/docs/console/api/) instead, set
-`OPENCODE_GO_AUTH_MODE=key` and restart CPA. The same entry then opens a form served by your own CPA.
-The form asks for the CPA management key in plain text, because the config file stores only a bcrypt hash.
+**API key (optional).** Set `OPENCODE_GO_AUTH_MODE=key` in the CPA environment and restart CPA. The same login entry now opens a form on your CPA server. Select **管理 API Key ↗** to open the [OpenCode console](https://opencode.ai/console/workspace), choose the subscribed workspace and go to **API → API Keys**. Use a [personal or service account key](https://opencode.ai/docs/console/api/). Enter that key and your original CPA management key (not its bcrypt hash) **only on your trusted CPA page** within 5 minutes. Never submit the management key to OpenCode. Unset the variable and restart CPA to restore device login.
 
 In key mode: copying the link, or running CPAMC and CPA at different addresses, requires the `CPA_ORIGIN` environment
 variable, for example `https://cpa.example.org`. A reverse proxy must forward `/v0/resource/plugins/` and
@@ -73,8 +72,9 @@ The account type is `opencode-go`; do not enable another plugin that registers i
 
 ### 3. Check the result
 
-The account appears under **Auth Files**, where you can view its models and set aliases or exclusions.
-Refresh **Quota Management** to see the balance.
+In **Auth Files**, confirm the account was saved and inspect its model list. Refresh **Quota Management** for usage. To test inference, send a short message to a model listed for this account. Requests may consume credits.
+
+If the quota looks wrong, check that the approved workspace or API key belongs to the subscribed workspace.
 
 ## Models
 
@@ -123,7 +123,7 @@ CGO_ENABLED=1 go build -mod=readonly -trimpath -buildmode=c-shared \
 | Trigger | Published |
 |---|---|
 | Push to `main` | Nightly for Linux amd64; only the latest is kept |
-| `vX.Y.Z` tag | Stable packages for 6 platforms and a GitLab Release |
+| `vX.Y.Z` tag | GitLab Release for 6 platforms; a separate job mirrors the same ZIPs to GitHub Releases |
 
 Both refresh the [plugin registry](https://gitlab.soraharu.com/XiaoXi/cpa-plugins-registry), which also documents how
 long older packages are kept.

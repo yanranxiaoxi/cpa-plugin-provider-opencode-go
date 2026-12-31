@@ -92,7 +92,7 @@ func (s *service) dispatch(method string, raw []byte) (any, error) {
 				Name:             display + " Provider",
 				Version:          version,
 				Author:           "XiaoXi",
-				GitHubRepository: "https://gitlab.soraharu.com/XiaoXi/cpa-plugin-provider-opencode-go",
+				GitHubRepository: "https://github.com/yanranxiaoxi/cpa-plugin-provider-opencode-go",
 				Logo:             logoURL,
 			},
 			"capabilities": object{
